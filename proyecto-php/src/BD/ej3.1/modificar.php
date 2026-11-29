@@ -10,6 +10,10 @@ if (isset($_POST['codigo'])) {
     $precioCompra = $_POST['precio_compra'];
     $precioVenta = $_POST['precio_venta'];
 
+    //COmprobamos que el artículo existe
+    $existe = $conexion->prepare("SELECT codigo FROM articulo WHERE codigo = ?");
+    
+
     $actualiza = $conexion->prepare("UPDATE articulo SET descripcion = ?, precio_compra = ?, precio_venta = ? WHERE codigo = ?");
     $actualiza->execute([$descripcion, $precioCompra, $precioVenta, $codigo]);
     $conexion = null;
