@@ -1,7 +1,9 @@
-from django.shortcuts import render
+import datetime
+from django.shortcuts import render, redirect
 from django.core.exceptions import BadRequest, PermissionDenied
 from .models import Usuario, Proyecto, Tarea, AsignacionTarea, Etiqueta, Comentario
 from django.core.exceptions import BadRequest, PermissionDenied
+from .forms import UsuarioForm
 
 #Ejercicio 1
 def index(request):
@@ -12,6 +14,35 @@ def listar_proyectos(request):
     proyectos = Proyecto.objects.select_related("creador").prefetch_related("proyectos_asignados")
     proyectos = proyectos.all()
     return render(request, 'blog/lista.html', {"proyectos_mostrar": proyectos})
+
+#Formulario: crear usuario
+def usuario_create(request):
+    if request.method == "POST":
+        # El usuario envió el formulario: lo creamos con sus datos
+        formulario = UsuarioForm(request.POST)
+
+        # is_valid() ejecuta todas las validaciones (campos + clean)
+        if formulario.is_valid():
+            # El formulario pide solo fecha, pero el modelo guarda fecha y hora:
+            # la convertimos a las 00:00 de ese día
+            fecha = formulario.cleaned_data.get('fecha_alta')
+            fecha_registro = datetime.datetime.combine(fecha, datetime.time.min)
+
+            # Creamos el usuario en la base de datos
+            Usuario.objects.create(
+                nombre=formulario.cleaned_data.get('nombre'),
+                correo_electronico=formulario.cleaned_data.get('correo_electronico'),
+                contrasena=formulario.cleaned_data.get('contrasena'),
+                fecha_registro=fecha_registro,
+            )
+            # Todo bien: vamos a la lista de usuarios sin tarea
+            return redirect("usuarios_sin_tarea")
+    else:
+        # GET: formulario vacío
+        formulario = UsuarioForm()
+
+    # Llegamos aquí en GET, o en POST con errores: mostramos el formulario
+    return render(request, 'usuario/crear.html', {"formulario": formulario})
 
 #Ejercicio3
 def dame_tareas_proyecto(request, id_proyecto):

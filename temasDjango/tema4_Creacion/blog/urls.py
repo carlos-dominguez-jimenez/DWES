@@ -6,6 +6,8 @@ urlpatterns = [
     path('', views.index, name='index'),
     #Ejercicio2
     path('proyectos/listar/', views.listar_proyectos, name='listar_proyectos'),
+    #Formulario: crear usuario
+    path('usuario/crear/', views.usuario_create, name='usuario_create'),
     #Ejercicio3
     path('proyecto/<int:id_proyecto>/tareas/', views.dame_tareas_proyecto, name='dame_tareas_proyecto'),
     #Ejercicio4

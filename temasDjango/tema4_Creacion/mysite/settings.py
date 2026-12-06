@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     'django_seed',
     'debug_toolbar',
     'blog',
+    'django_bootstrap5',
+    'django_bootstrap_icons'
 ]
 
 MIDDLEWARE = [

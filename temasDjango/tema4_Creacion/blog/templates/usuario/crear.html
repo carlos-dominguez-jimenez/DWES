@@ -1,0 +1,40 @@
+{% extends 'estructura/base.html' %}
+
+{% block titulo %}Crear usuario{% endblock %}
+
+{% block cabecera %}
+    <h1>Crear usuario</h1>
+{% endblock %}
+
+{% block contenido %}
+<form action="{% url 'usuario_create' %}" method="post">
+    {% csrf_token %}
+
+    <p>
+        <label for="{{ formulario.nombre.id_for_label }}">{{ formulario.nombre.label }}:</label>
+        {{ formulario.nombre }}
+        <small>{{ formulario.nombre.help_text }}</small>
+        {{ formulario.nombre.errors }}
+    </p>
+
+    <p>
+        <label for="{{ formulario.correo_electronico.id_for_label }}">{{ formulario.correo_electronico.label }}:</label>
+        {{ formulario.correo_electronico }}
+        {{ formulario.correo_electronico.errors }}
+    </p>
+
+    <p>
+        <label for="{{ formulario.contrasena.id_for_label }}">{{ formulario.contrasena.label }}:</label>
+        {{ formulario.contrasena }}
+        {{ formulario.contrasena.errors }}
+    </p>
+
+    <p>
+        <label for="{{ formulario.fecha_alta.id_for_label }}">{{ formulario.fecha_alta.label }}:</label>
+        {{ formulario.fecha_alta }}
+        {{ formulario.fecha_alta.errors }}
+    </p>
+
+    <button type="submit">Guardar usuario</button>
+</form>
+{% endblock %}
