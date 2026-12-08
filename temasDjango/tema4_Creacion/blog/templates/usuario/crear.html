@@ -1,4 +1,5 @@
 {% extends 'estructura/base.html' %}
+{% load django_bootstrap5 %}
 
 {% block titulo %}Crear usuario{% endblock %}
 
@@ -7,34 +8,38 @@
 {% endblock %}
 
 {% block contenido %}
-<form action="{% url 'usuario_create' %}" method="post">
+<form action="{% url 'usuario_create' %}" method="post" class="container">
     {% csrf_token %}
 
-    <p>
-        <label for="{{ formulario.nombre.id_for_label }}">{{ formulario.nombre.label }}:</label>
-        {{ formulario.nombre }}
-        <small>{{ formulario.nombre.help_text }}</small>
-        {{ formulario.nombre.errors }}
-    </p>
+    <div class="mb-4">
+        <label for="{{ formulario.nombre.id_for_label }}" class="form-label">{{ formulario.nombre.label }}:</label>
+        <input type="text"
+               name="{{ formulario.nombre.html_name }}"
+               id="{{ formulario.nombre.id_for_label }}"
+               class="form-control {% if formulario.nombre.errors %}is-invalid{% elif formulario.is_bound %}is-valid{% endif %}"
+               maxlength="{{ formulario.nombre.field.max_length }}"
+               {% if formulario.nombre.field.required %}required{% endif %}
+               value="{% if formulario.is_bound %}{{ formulario.nombre.value }}{% endif %}">
+        <div class="form-text">{{ formulario.nombre.help_text }}</div>
+        <div class="invalid-feedback">
+            {% for error in formulario.nombre.errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+    </div>
 
-    <p>
-        <label for="{{ formulario.correo_electronico.id_for_label }}">{{ formulario.correo_electronico.label }}:</label>
-        {{ formulario.correo_electronico }}
-        {{ formulario.correo_electronico.errors }}
-    </p>
+    <div class="mb-4">
+        {% bootstrap_field formulario.correo_electronico show_label=True %}
+    </div>
 
-    <p>
-        <label for="{{ formulario.contrasena.id_for_label }}">{{ formulario.contrasena.label }}:</label>
-        {{ formulario.contrasena }}
-        {{ formulario.contrasena.errors }}
-    </p>
+    <div class="mb-4">
+        {% bootstrap_field formulario.contrasena show_label=True %}
+    </div>
 
-    <p>
-        <label for="{{ formulario.fecha_alta.id_for_label }}">{{ formulario.fecha_alta.label }}:</label>
-        {{ formulario.fecha_alta }}
-        {{ formulario.fecha_alta.errors }}
-    </p>
+    <div class="mb-4">
+        {% bootstrap_field formulario.fecha_alta show_label=True %}
+    </div>
 
-    <button type="submit">Guardar usuario</button>
+    <button type="submit" class="btn btn-primary">Guardar usuario</button>
 </form>
 {% endblock %}

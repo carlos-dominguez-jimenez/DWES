@@ -1,10 +1,12 @@
 {% load static %}
+{% load django_bootstrap5 %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo%}Gestión de Tareas{% endblock %}</title>
+    {% bootstrap_css %}
     <link rel="stylesheet" href="{% static 'blog/css/estilos.css' %}">
     <script src="{% static 'blog/js/script.js' %}"></script>
 </head>
@@ -24,5 +26,6 @@
 
     {% include 'estructura/pie.html' %}
     <button id="btn-subir">Subir</button>
+    {% bootstrap_javascript %}
 </body>
 </html>
