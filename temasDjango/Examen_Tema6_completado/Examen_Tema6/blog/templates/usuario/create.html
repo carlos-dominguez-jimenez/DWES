@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block content %}
+<h2>Crear Nuevo Usuario</h2>
+<form action="{% url 'usuario_create' %}" method="post" class="mt-3">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label for="{{ formulario.nombre.id_for_label }}" class="form-label">{{ formulario.nombre.label }}:</label>
+        <input type="text"
+               name="{{ formulario.nombre.html_name }}"
+               id="{{ formulario.nombre.id_for_label }}"
+               maxlength="{{ formulario.nombre.field.max_length }}"
+               class="form-control {% if formulario.nombre.errors %}is-invalid{% elif formulario.is_bound %}is-valid{% endif %}"
+               value="{% if formulario.is_bound %}{{ formulario.nombre.value }}{% endif %}"
+               required>
+        <div class="invalid-feedback">
+            {% for error in formulario.nombre.errors %}{{ error }}{% endfor %}
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ formulario.apellidos.id_for_label }}" class="form-label">{{ formulario.apellidos.label }}:</label>
+        <input type="text"
+               name="{{ formulario.apellidos.html_name }}"
+               id="{{ formulario.apellidos.id_for_label }}"
+               maxlength="{{ formulario.apellidos.field.max_length }}"
+               class="form-control {% if formulario.apellidos.errors %}is-invalid{% elif formulario.is_bound %}is-valid{% endif %}"
+               value="{% if formulario.is_bound %}{{ formulario.apellidos.value }}{% endif %}"
+               required>
+        <div class="invalid-feedback">
+            {% for error in formulario.apellidos.errors %}{{ error }}{% endfor %}
+        </div>
+    </div>
+
+    <div class="mb-3">
+        {% bootstrap_field formulario.fecha_alta show_label=True %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar Usuario</button>
+    <a href="{% url 'usuario_lista' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

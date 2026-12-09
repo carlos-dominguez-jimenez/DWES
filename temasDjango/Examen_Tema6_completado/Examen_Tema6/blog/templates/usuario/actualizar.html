@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block content %}
+<h2>Editar Usuario: {{ usuario.nombre }}</h2>
+<form action="{% url 'usuario_editar' usuario.id %}" method="post" class="mt-3">
+    {% csrf_token %}
+    {% bootstrap_form formulario %}
+    <button type="submit" class="btn btn-warning">Actualizar Usuario</button>
+    <a href="{% url 'usuario_lista' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

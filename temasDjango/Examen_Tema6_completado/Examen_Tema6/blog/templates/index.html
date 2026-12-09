@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Mi Proyecto Django{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3 border">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Panel de Gestión CRUD</h1>
+        <p class="col-md-8 fs-4">Utiliza el menú superior para gestionar Usuarios, crear Artículos mediante listas desplegables, realizar búsquedas avanzadas o acceder al apartado de eliminación.</p>
+        <a href="{% url 'usuario_create' %}" class="btn btn-primary btn-lg me-2">Crear Usuario</a>
+        <a href="{% url 'articulo_create' %}" class="btn btn-success btn-lg me-2">Crear Artículo</a>
+        <a href="{% url 'articulo_buscar_avanzado' %}" class="btn btn-outline-dark btn-lg">Búsqueda Avanzada</a>
+    </div>
+</div>
+{% endblock %}

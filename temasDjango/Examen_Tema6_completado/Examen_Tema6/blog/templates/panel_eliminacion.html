@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load bootstrap_icons %}
+
+{% block content %}
+<h2 class="text-danger mb-4">{% bs_icon 'exclamation-triangle' %} Apartado de Eliminación de Registros</h2>
+
+<div class="row">
+    <!-- Columna Eliminar Usuarios -->
+    <div class="col-md-6">
+        <div class="card border-danger mb-4">
+            <div class="card-header bg-danger text-white">Eliminar Usuarios</div>
+            <ul class="list-group list-group-flush">
+                {% for usuario in usuarios %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><strong>#{{ usuario.id }}</strong> - {{ usuario.nombre }} {{ usuario.apellidos }}</span>
+                    <form action="{% url 'usuario_eliminar' usuario.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return eliminar('usuario (se borrarán también sus artículos)');">
+                            {% bs_icon 'trash' %} Eliminar
+                        </button>
+                    </form>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No hay usuarios para eliminar.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Columna Eliminar Artículos -->
+    <div class="col-md-6">
+        <div class="card border-danger mb-4">
+            <div class="card-header bg-danger text-white">Eliminar Artículos</div>
+            <ul class="list-group list-group-flush">
+                {% for articulo in articulos %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ articulo.titulo }}</strong><br>
+                        <small class="text-muted">Autor: {{ articulo.autor.nombre }}</small>
+                    </div>
+                    <form action="{% url 'articulo_eliminar' articulo.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return eliminar('artículo');">
+                            {% bs_icon 'trash' %} Eliminar
+                        </button>
+                    </form>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No hay artículos para eliminar.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
