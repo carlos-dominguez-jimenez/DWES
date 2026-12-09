@@ -1,12 +1,12 @@
 from django import forms
 from django.forms import ModelForm
-from .models import Usuario, Articulo
+from .models import Usuario, Producto
 
 
 class UsuarioModelForm(ModelForm):
     class Meta:
         model = Usuario
-        fields = ['nombre', 'apellidos', 'fecha_alta']
+        fields = ['id', 'nombre', 'apellidos', 'fecha_alta']
         labels = {
             "nombre": "Nombre",
             "apellidos": "Apellidos",
@@ -24,44 +24,64 @@ class UsuarioModelForm(ModelForm):
         return self.cleaned_data
 
 
-class ArticuloModelForm(ModelForm):
+class ProductoModelForm(ModelForm):
+    categoria = forms.ChoiceField(
+        label="Categoría",
+        choices=Producto.CATEGORIAS,
+        initial="ELE",
+        widget=forms.Select()
+    )
+    
     class Meta:
-        model = Articulo
-        fields = ['titulo', 'contenido', 'categoria', 'fecha_publicacion', 'autor']
+        model = Producto
+        fields = ['nombre', 'descripcion', 'categoria', 'precio', 'fecha_registro', 'usuario']
         labels = {
-            "titulo": "Título del Artículo",
-            "contenido": "Contenido",
+            "nombre": "Nombre del producto",
+            "descripcion": "Descripción",
             "categoria": "Categoría",
-            "fecha_publicacion": "Fecha de Publicación",
-            "autor": "Autor (Usuario)",
+            "precio": "Precio",
+            "fecha_registro": "Fecha de Registro",
+            "usuario": "Usuario propietario",
         }
         widgets = {
-            "fecha_publicacion": forms.SelectDateWidget(years=range(2000, 2030)),
-            "categoria": forms.Select(),
-            "autor": forms.Select(),
+            "fecha_registro": forms.SelectDateWidget(years=range(2000, 2030)),
+            "usuario": forms.Select(),
         }
 
     def clean(self):
         super().clean()
-        titulo = self.cleaned_data.get('titulo')
-        contenido = self.cleaned_data.get('contenido')
+        nombre = self.cleaned_data.get('nombre')
+        descripcion = self.cleaned_data.get('descripcion')
+        precio = self.cleaned_data.get('precio')
 
-        articulo_existente = Articulo.objects.filter(titulo=titulo).first()
-        if articulo_existente is not None:
-            if self.instance is None or articulo_existente.id != self.instance.id:
-                self.add_error('titulo', 'Ya existe un artículo con ese título')
+        # 1. Validar nombre duplicado (controlando edición)
+        producto_existente = Producto.objects.filter(nombre=nombre).first()
+        if producto_existente is not None:
+            if self.instance is None or producto_existente.id != self.instance.id:
+                self.add_error('nombre', 'Ya existe un producto con ese nombre.')
 
-        if contenido and len(contenido) < 10:
-            self.add_error('contenido', 'El contenido debe tener al menos 10 caracteres')
+        # 2. Validar mínimo 20 palabras en la descripción
+        if descripcion:
+            palabras = descripcion.split()
+            if len(palabras) < 20:
+                self.add_error(
+                    'descripcion',
+                    f'La descripción debe tener al menos 20 palabras (actualmente tiene {len(palabras)}).'
+                )
+
+        # 3. Validar que el precio esté en un rango determinado (ej. entre 1 y 5000)
+        if precio is not None:
+            if precio < 1 or precio > 5000:
+                self.add_error('precio', 'El precio debe estar comprendido entre 1 € y 5000 €.')
 
         return self.cleaned_data
 
 
-class BusquedaAvanzadaArticuloForm(forms.Form):
-    textoBusqueda = forms.CharField(label="Texto (Título o Contenido)", required=False)
+class BusquedaAvanzadaProductoForm(forms.Form):
+    textoBusqueda = forms.CharField(label="Texto (Título o descripcion)", required=False)
     categorias = forms.MultipleChoiceField(
         label="Categorías",
-        choices=Articulo.CATEGORIAS,
+        choices=Producto.CATEGORIAS,
         required=False,
         widget=forms.CheckboxSelectMultiple()
     )
@@ -71,6 +91,7 @@ class BusquedaAvanzadaArticuloForm(forms.Form):
         required=False,
         empty_label="Cualquier usuario"
     )
+    precio_max = forms.DecimalField(label="Precio Máximo ($)", required=False)
     fecha_desde = forms.DateField(
         label="Fecha Desde",
         required=False,
@@ -86,16 +107,13 @@ class BusquedaAvanzadaArticuloForm(forms.Form):
         super().clean()
         textoBusqueda = self.cleaned_data.get('textoBusqueda')
         categorias = self.cleaned_data.get('categorias')
-        autor = self.cleaned_data.get('autor')
+        usuario = self.cleaned_data.get('usuario')
+        precio_max = self.cleaned_data.get('precio_max')
         fecha_desde = self.cleaned_data.get('fecha_desde')
         fecha_hasta = self.cleaned_data.get('fecha_hasta')
 
-        if (textoBusqueda == "" and len(categorias) == 0 and autor is None and fecha_desde is None and fecha_hasta is None):
+        if (textoBusqueda == "" and len(categorias) == 0 and usuario is None and precio_max is None and fecha_desde is None and fecha_hasta is None):
             self.add_error('textoBusqueda', 'Debe introducir al menos un valor en un campo del formulario')
-            self.add_error('categorias', 'Debe introducir al menos un valor en un campo del formulario')
-            self.add_error('autor', 'Debe introducir al menos un valor en un campo del formulario')
-            self.add_error('fecha_desde', 'Debe introducir al menos un valor en un campo del formulario')
-            self.add_error('fecha_hasta', 'Debe introducir al menos un valor en un campo del formulario')
         else:
             if textoBusqueda != "" and len(textoBusqueda) < 3:
                 self.add_error('textoBusqueda', 'Debe introducir al menos 3 caracteres')

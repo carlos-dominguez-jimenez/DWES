@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load bootstrap_icons %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Listado de Productos</h2>
+    <div>
+        <a href="{% url 'producto_buscar_avanzado' %}" class="btn btn-outline-primary me-2">Búsqueda Avanzada</a>
+        <a href="{% url 'producto_create' %}" class="btn btn-success">Nuevo Producto</a>
+    </div>
+</div>
+
+<div class="row">
+    {% for producto in productos %}
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5 class="card-title">{{ producto.nombre }}</h5>
+                    <span class="badge bg-primary fs-6">{{ producto.precio }} €</span>
+                </div>
+                <h6 class="card-subtitle mb-2 text-muted">
+                    Propietario: {{ producto.usuario.nombre }} {{ producto.usuario.apellidos }} |
+                    Categoría: {{ producto.get_categoria_display }}
+                </h6>
+                <p class="card-text">{{ producto.descripcion }}</p>
+                <p class="text-muted small">Registrado el: {{ producto.fecha_registro|date:"d-m-Y" }}</p>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <a href="{% url 'producto_editar' producto.id %}" class="btn btn-warning btn-sm">
+                    {% bs_icon 'pencil' %} Editar
+                </a>
+                <form action="{% url 'producto_eliminar' producto.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm" onclick="return eliminar('producto');">
+                        {% bs_icon 'trash' %} Eliminar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No hay productos registrados todavía.</p>
+    {% endfor %}
+</div>
+{% endblock %}

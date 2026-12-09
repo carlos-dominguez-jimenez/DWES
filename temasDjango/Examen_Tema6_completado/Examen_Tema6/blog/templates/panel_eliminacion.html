@@ -15,7 +15,7 @@
                     <span><strong>#{{ usuario.id }}</strong> - {{ usuario.nombre }} {{ usuario.apellidos }}</span>
                     <form action="{% url 'usuario_eliminar' usuario.id %}" method="post">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return eliminar('usuario (se borrarán también sus artículos)');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return eliminar('usuario (se borrarán también sus productos)');">
                             {% bs_icon 'trash' %} Eliminar
                         </button>
                     </form>
@@ -27,26 +27,26 @@
         </div>
     </div>
 
-    <!-- Columna Eliminar Artículos -->
+    <!-- Columna Eliminar Productos -->
     <div class="col-md-6">
         <div class="card border-danger mb-4">
-            <div class="card-header bg-danger text-white">Eliminar Artículos</div>
+            <div class="card-header bg-danger text-white">Eliminar Productos</div>
             <ul class="list-group list-group-flush">
-                {% for articulo in articulos %}
+                {% for producto in productos %}
                 <li class="list-group-item d-flex justify-content-between align-items-center">
                     <div>
-                        <strong>{{ articulo.titulo }}</strong><br>
-                        <small class="text-muted">Autor: {{ articulo.autor.nombre }}</small>
+                        <strong>{{ producto.nombre }}</strong> ({{ producto.precio }} €)<br>
+                        <small class="text-muted">Usuario: {{ producto.usuario.nombre }}</small>
                     </div>
-                    <form action="{% url 'articulo_eliminar' articulo.id %}" method="post">
+                    <form action="{% url 'producto_eliminar' producto.id %}" method="post">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return eliminar('artículo');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return eliminar('producto');">
                             {% bs_icon 'trash' %} Eliminar
                         </button>
                     </form>
                 </li>
                 {% empty %}
-                <li class="list-group-item text-muted">No hay artículos para eliminar.</li>
+                <li class="list-group-item text-muted">No hay productos para eliminar.</li>
                 {% endfor %}
             </ul>
         </div>

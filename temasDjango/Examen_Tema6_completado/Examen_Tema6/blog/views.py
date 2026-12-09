@@ -1,9 +1,10 @@
+# blog/views.py
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db.models import Q
 from datetime import datetime
-from .models import Usuario, Articulo
-from .forms import UsuarioModelForm, ArticuloModelForm, BusquedaAvanzadaArticuloForm
+from .models import Usuario, Producto
+from .forms import UsuarioModelForm, ProductoModelForm, BusquedaAvanzadaProductoForm
 
 
 def index(request):
@@ -62,76 +63,77 @@ def usuario_eliminar(request, usuario_id):
     return redirect(request.META.get('HTTP_REFERER', 'usuario_lista'))
 
 
-# ================= CRUD ARTÍCULOS =================
+# ================= CRUD PRODUCTOS =================
 
-def articulo_lista(request):
-    articulos = Articulo.objects.select_related('autor').all()
-    return render(request, 'articulo/lista.html', {'articulos': articulos})
+def producto_lista(request):
+    productos = Producto.objects.select_related('usuario').all()
+    return render(request, 'producto/lista.html', {'productos': productos})
 
 
-def articulo_create(request):
+def producto_create(request):
     datosFormulario = request.POST if request.method == "POST" else None
-    formulario = ArticuloModelForm(datosFormulario)
+    formulario = ProductoModelForm(datosFormulario)
 
     if request.method == "POST":
         if formulario.is_valid():
             try:
                 formulario.save()
-                messages.success(request, f"Se ha creado el artículo '{formulario.cleaned_data.get('titulo')}' correctamente.")
-                return redirect('articulo_lista')
+                messages.success(request, f"Se ha creado el producto '{formulario.cleaned_data.get('nombre')}' correctamente.")
+                return redirect('producto_lista')
             except Exception as e:
-                messages.error(request, f"Error al guardar el artículo: {e}")
+                messages.error(request, f"Error al guardar el producto: {e}")
 
-    return render(request, 'articulo/create.html', {'formulario': formulario})
+    return render(request, 'producto/create.html', {'formulario': formulario})
 
 
-def articulo_editar(request, articulo_id):
-    articulo = get_object_or_404(Articulo, id=articulo_id)
+def producto_editar(request, producto_id):
+    producto = get_object_or_404(Producto, id=producto_id)
     datosFormulario = request.POST if request.method == "POST" else None
-    formulario = ArticuloModelForm(datosFormulario, instance=articulo)
+    formulario = ProductoModelForm(datosFormulario, instance=producto)
 
     if request.method == "POST":
         if formulario.is_valid():
             try:
                 formulario.save()
-                messages.success(request, f"Se ha actualizado el artículo '{articulo.titulo}' correctamente.")
-                return redirect('articulo_lista')
+                messages.success(request, f"Se ha actualizado el producto '{producto.nombre}' correctamente.")
+                return redirect('producto_lista')
             except Exception as e:
                 messages.error(request, f"Error al actualizar: {e}")
 
-    return render(request, 'articulo/actualizar.html', {'formulario': formulario, 'articulo': articulo})
+    return render(request, 'producto/actualizar.html', {'formulario': formulario, 'producto': producto})
 
 
-def articulo_eliminar(request, articulo_id):
-    articulo = get_object_or_404(Articulo, id=articulo_id)
+def producto_eliminar(request, producto_id):
+    producto = get_object_or_404(Producto, id=producto_id)
     if request.method == "POST":
         try:
-            titulo = articulo.titulo
-            articulo.delete()
-            messages.success(request, f"Se ha eliminado el artículo '{titulo}' correctamente.")
+            nombre = producto.nombre
+            producto.delete()
+            messages.success(request, f"Se ha eliminado el producto '{nombre}' correctamente.")
         except Exception as e:
             messages.error(request, f"No se pudo eliminar: {e}")
-    return redirect(request.META.get('HTTP_REFERER', 'articulo_lista'))
+    return redirect(request.META.get('HTTP_REFERER', 'producto_lista'))
 
 
 # ================= BÚSQUEDA AVANZADA =================
 
-def articulo_buscar_avanzado(request):
+def producto_buscar_avanzado(request):
     if len(request.GET) > 0:
-        formulario = BusquedaAvanzadaArticuloForm(request.GET)
+        formulario = BusquedaAvanzadaProductoForm(request.GET)
         if formulario.is_valid():
             mensaje_busqueda = "Se ha buscado por los siguientes valores:\n"
-            QSarticulos = Articulo.objects.select_related("autor")
+            QSproductos = Producto.objects.select_related("usuario")
 
             textoBusqueda = formulario.cleaned_data.get('textoBusqueda')
             categorias = formulario.cleaned_data.get('categorias')
-            autor = formulario.cleaned_data.get('autor')
+            usuario = formulario.cleaned_data.get('usuario')
+            precio_max = formulario.cleaned_data.get('precio_max')
             fechaDesde = formulario.cleaned_data.get('fecha_desde')
             fechaHasta = formulario.cleaned_data.get('fecha_hasta')
 
             if textoBusqueda != "":
-                QSarticulos = QSarticulos.filter(Q(titulo__icontains=textoBusqueda) | Q(contenido__icontains=textoBusqueda))
-                mensaje_busqueda += f"• Título o contenido que contengan '{textoBusqueda}'\n"
+                QSproductos = QSproductos.filter(Q(nombre__icontains=textoBusqueda) | Q(descripcion__icontains=textoBusqueda))
+                mensaje_busqueda += f"• Nombre o descripción que contengan '{textoBusqueda}'\n"
 
             if len(categorias) > 0:
                 mensaje_busqueda += f"• Categoría sea {categorias[0]}"
@@ -140,37 +142,41 @@ def articulo_buscar_avanzado(request):
                     mensaje_busqueda += f" o {cat}"
                     queryOR |= Q(categoria=cat)
                 mensaje_busqueda += "\n"
-                QSarticulos = QSarticulos.filter(queryOR)
+                QSproductos = QSproductos.filter(queryOR)
 
-            if autor is not None:
-                QSarticulos = QSarticulos.filter(autor=autor)
-                mensaje_busqueda += f"• Autor: {autor.nombre} {autor.apellidos}\n"
+            if usuario is not None:
+                QSproductos = QSproductos.filter(usuario=usuario)
+                mensaje_busqueda += f"• Usuario: {usuario.nombre} {usuario.apellidos}\n"
+
+            if precio_max is not None:
+                QSproductos = QSproductos.filter(precio__lte=precio_max)
+                mensaje_busqueda += f"• Precio menor o igual a {precio_max} €\n"
 
             if fechaDesde is not None:
                 mensaje_busqueda += f"• Fecha mayor o igual a {datetime.strftime(fechaDesde, '%d-%m-%Y')}\n"
-                QSarticulos = QSarticulos.filter(fecha_publicacion__gte=fechaDesde)
+                QSproductos = QSproductos.filter(fecha_registro__gte=fechaDesde)
 
             if fechaHasta is not None:
                 mensaje_busqueda += f"• Fecha menor o igual a {datetime.strftime(fechaHasta, '%d-%m-%Y')}\n"
-                QSarticulos = QSarticulos.filter(fecha_publicacion__lte=fechaHasta)
+                QSproductos = QSproductos.filter(fecha_registro__lte=fechaHasta)
 
-            articulos = QSarticulos.all()
-            return render(request, 'articulo/lista_busqueda.html', {
-                "articulos_mostrar": articulos,
+            productos = QSproductos.all()
+            return render(request, 'producto/lista_busqueda.html', {
+                "productos_mostrar": productos,
                 "texto_busqueda": mensaje_busqueda
             })
     else:
-        formulario = BusquedaAvanzadaArticuloForm(None)
+        formulario = BusquedaAvanzadaProductoForm(None)
 
-    return render(request, 'articulo/busqueda_avanzada.html', {"formulario": formulario})
+    return render(request, 'producto/busqueda_avanzada.html', {"formulario": formulario})
 
 
 # ================= APARTADO DE ELIMINACIÓN =================
 
 def panel_eliminacion(request):
     usuarios = Usuario.objects.all()
-    articulos = Articulo.objects.select_related('autor').all()
+    productos = Producto.objects.select_related('usuario').all()
     return render(request, 'panel_eliminacion.html', {
         'usuarios': usuarios,
-        'articulos': articulos
+        'productos': productos
     })

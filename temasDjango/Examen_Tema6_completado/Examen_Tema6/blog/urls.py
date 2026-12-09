@@ -1,3 +1,4 @@
+# blog/urls.py
 from django.urls import path
 from . import views
 
@@ -10,13 +11,13 @@ urlpatterns = [
     path('usuarios/editar/<int:usuario_id>/', views.usuario_editar, name='usuario_editar'),
     path('usuarios/eliminar/<int:usuario_id>/', views.usuario_eliminar, name='usuario_eliminar'),
 
-    # CRUD Artículos
-    path('articulos/', views.articulo_lista, name='articulo_lista'),
-    path('articulos/crear/', views.articulo_create, name='articulo_create'),
-    path('articulos/editar/<int:articulo_id>/', views.articulo_editar, name='articulo_editar'),
-    path('articulos/eliminar/<int:articulo_id>/', views.articulo_eliminar, name='articulo_eliminar'),
+    # CRUD Productos (antes Artículos)
+    path('productos/', views.producto_lista, name='producto_lista'),
+    path('productos/crear/', views.producto_create, name='producto_create'),
+    path('productos/editar/<int:producto_id>/', views.producto_editar, name='producto_editar'),
+    path('productos/eliminar/<int:producto_id>/', views.producto_eliminar, name='producto_eliminar'),
 
     # Búsqueda Avanzada y Apartado de Eliminación
-    path('articulos/buscar-avanzado/', views.articulo_buscar_avanzado, name='articulo_buscar_avanzado'),
+    path('productos/buscar-avanzado/', views.producto_buscar_avanzado, name='producto_buscar_avanzado'),
     path('panel-eliminacion/', views.panel_eliminacion, name='panel_eliminacion'),
 ]
