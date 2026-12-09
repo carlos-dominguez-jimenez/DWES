@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{# ============================================================================== #}
+{# [NO TOCAR EN EL EXAMEN]: Esta única plantilla sirve para CREAR y EDITAR        #}
+{# cualquier modelo. {% bootstrap_form form %} dibuja todos los campos solos.     #}
+{# ============================================================================== #}
+{% block content %}
+<h2>Formulario de {{ titulo }}</h2>
+<form method="post" class="mt-3">
+    {% csrf_token %}
+    {% bootstrap_form form %}
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{% url volver %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

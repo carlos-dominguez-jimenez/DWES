@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Listado de Usuarios</h2>
+    <a href="{% url 'usuario_create' %}" class="btn btn-primary">+ Nuevo Usuario</a>
+</div>
+
+<ul class="list-group">
+    {% for u in lista %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <!-- [CAMBIAR EN EL EXAMEN]: Si añades campos nuevos a Usuario, muéstralos aquí -->
+        <span>
+            <strong>#{{ u.id }}</strong> - {{ u.nombre }} {{ u.apellidos }}
+            <small class="text-muted">(Alta: {{ u.fecha_alta }})</small>
+        </span>
+        <div class="d-flex gap-2">
+            <a href="{% url 'usuario_editar' u.pk %}" class="btn btn-warning btn-sm">Editar</a>
+            <form action="{% url 'usuario_eliminar' u.pk %}" method="post" onsubmit="return confirm('¿Seguro que deseas eliminar este usuario?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+        </div>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">No hay usuarios registrados.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

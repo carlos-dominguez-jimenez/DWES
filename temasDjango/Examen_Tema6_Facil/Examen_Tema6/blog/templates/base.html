@@ -1,0 +1,43 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Django CRUD</title>
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- CABECERA CON LINKS (Todas las templates heredan de base.html) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'index' %}">Inicio</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="{% url 'usuario_lista' %}">Usuarios</a>
+                <a class="nav-link" href="{% url 'usuario_create' %}">Crear Usuario</a>
+                <!-- [CAMBIAR EN EL EXAMEN]: Cambia el texto 'Productos' si cambias el modelo (las URLs no hace falta tocarlas) -->
+                <a class="nav-link" href="{% url 'item_lista' %}">Productos</a>
+                <a class="nav-link" href="{% url 'item_create' %}">Crear Producto</a>
+                <a class="nav-link" href="{% url 'busqueda_avanzada' %}">Búsqueda Avanzada</a>
+                <a class="nav-link text-danger fw-bold" href="{% url 'panel_eliminacion' %}">Apartado Eliminación</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container my-4 flex-grow-1">
+        {% bootstrap_messages %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-light text-center text-muted py-3 border-top mt-auto">
+        <div class="container">
+            Proyecto Django - Examen Tema 6
+        </div>
+    </footer>
+
+</body>
+</html>

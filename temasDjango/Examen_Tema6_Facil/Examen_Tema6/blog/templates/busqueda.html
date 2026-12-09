@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block content %}
+<h2>Búsqueda Avanzada</h2>
+<form method="GET" class="mb-4">
+    {% bootstrap_form form %}
+    <button type="submit" class="btn btn-primary">Buscar</button>
+</form>
+
+{% if resultados is not None %}
+    <h4>Resultados encontrados ({{ resultados|length }}):</h4>
+    <ul class="list-group">
+        {% for r in resultados %}
+            <!-- [CAMBIAR EN EL EXAMEN]: Ajusta los atributos que quieres mostrar en los resultados -->
+            <li class="list-group-item">
+                <strong>{{ r.nombre }}</strong> - {{ r.precio }} € ({{ r.get_categoria_display }}) - Usuario: {{ r.usuario }}
+            </li>
+        {% empty %}
+            <li class="list-group-item text-muted">No se encontraron resultados con esos filtros.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+====================================================================
+GUÍA RÁPIDA PARA ADAPTAR ESTE PROYECTO EN EL EXAMEN (6 PASOS)
+====================================================================
+
+Todos los sitios que debes editar están marcados en el código con:
+# [CAMBIAR EN EL EXAMEN]
+
+PASO 1 y 2 -> blog/models.py
+  - Cambia los campos de 'Usuario' si te piden otros.
+  - Cambia el nombre de 'Producto' por el modelo que pida el examen,
+    sus OPCIONES y sus atributos.
+  - Actualiza el 'return' de def __str__(self) con los campos principales.
+
+PASO 3 y 4 -> blog/forms.py
+  - Cambia el import de 'Producto' por tu nuevo modelo.
+  - En 'ProductoModelForm': cambia 'model = Producto' y ajusta las
+    validaciones dentro de def clean(self).
+  - En 'BusquedaAvanzadaForm': ajusta los campos del formulario de búsqueda.
+
+PASO 5 -> blog/views.py (y blog/admin.py)
+  - Cambia el import de 'Producto' por tu nuevo modelo en ambos archivos.
+  - En 'busqueda_avanzada', actualiza los filtros .filter(...) con los
+    nombres de los nuevos atributos.
+
+PASO 6 -> blog/templates/item_lista.html y busqueda.html
+  - Cambia las variables {{ item.nombre }}, {{ item.precio }}, etc., por
+    los atributos de tu nuevo modelo.
+  - NOTA: NO hace falta tocar 'formulario.html', 'panel_eliminacion.html',
+    ni 'blog/urls.py'.
+
+COMANDOS PARA ARRANCAR / REINICIAR BASE DE DATOS:
+  rm -f db.sqlite3 blog/migrations/0*.py
+  python manage.py makemigrations
+  python manage.py migrate
+  python manage.py runserver

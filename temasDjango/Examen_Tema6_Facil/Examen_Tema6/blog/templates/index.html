@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-4 bg-light border rounded">
+    <h1>Panel Principal CRUD</h1>
+    <p>Usa los enlaces de la cabecera para crear, listar, buscar o eliminar registros.</p>
+    <a href="{% url 'usuario_create' %}" class="btn btn-primary">Crear Usuario</a>
+    <!-- [CAMBIAR EN EL EXAMEN]: Cambia el texto del botón si quieres -->
+    <a href="{% url 'item_create' %}" class="btn btn-success">Crear Producto</a>
+    <a href="{% url 'busqueda_avanzada' %}" class="btn btn-outline-dark">Búsqueda Avanzada</a>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <!-- [CAMBIAR EN EL EXAMEN]: Cambia el título 'Productos' por tu modelo -->
+    <h2>Listado de Productos</h2>
+    <a href="{% url 'item_create' %}" class="btn btn-success">+ Nuevo Registro</a>
+</div>
+
+<ul class="list-group">
+    {% for item in lista %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <!-- [CAMBIAR EN EL EXAMEN - PASO 6]: Cambia los atributos que quieras mostrar aquí -->
+            <strong>{{ item.nombre }}</strong> - {{ item.precio }} €
+            <span class="badge bg-secondary">{{ item.get_categoria_display }}</span><br>
+            <small class="text-muted">{{ item.descripcion }} | Usuario: {{ item.usuario }} | Fecha: {{ item.fecha_registro }}</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'item_editar' item.pk %}" class="btn btn-warning btn-sm">Editar</a>
+            <form action="{% url 'item_eliminar' item.pk %}" method="post" onsubmit="return confirm('¿Seguro que deseas eliminar este registro?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+        </div>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">No hay registros todavía.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
